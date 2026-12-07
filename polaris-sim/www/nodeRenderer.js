@@ -23,6 +23,9 @@ export const nodeRenderer = {
         const node = document.createElement("div");
         node.classList.add("node", "preview");
         document.body.appendChild(node);
+        const cancel_hint = document.getElementById("cancel-spawn-hint");
+        cancel_hint.classList.add("show");
+
         this.previewDom = node;
     },
 
@@ -35,6 +38,9 @@ export const nodeRenderer = {
         const node = this.previewDom;
         node.classList.remove("preview");
 
+        const cancel_hint = document.getElementById("cancel-spawn-hint");
+        cancel_hint.classList.remove("show");
+
         node.dataset.id = id;
         this.storeNodePosition(node)
 
@@ -42,6 +48,9 @@ export const nodeRenderer = {
     },
 
     removePreview() {
+        const cancel_hint = document.getElementById("cancel-spawn-hint");
+        cancel_hint.classList.remove("show");
+
         this.previewDom.remove();
         this.previewDom = null;
     },

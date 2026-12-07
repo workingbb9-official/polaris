@@ -23,8 +23,8 @@ export const nodeRenderer = {
         const node = document.createElement("div");
         node.classList.add("node", "preview");
         document.body.appendChild(node);
-        const cancel_hint = document.getElementById("cancel-spawn-hint");
-        cancel_hint.classList.add("show");
+        const cancel_spawn_hint = document.getElementById("cancel-spawn-hint");
+        cancel_spawn_hint.classList.add("show");
 
         this.previewDom = node;
     },
@@ -38,8 +38,8 @@ export const nodeRenderer = {
         const node = this.previewDom;
         node.classList.remove("preview");
 
-        const cancel_hint = document.getElementById("cancel-spawn-hint");
-        cancel_hint.classList.remove("show");
+        const cancel_spawn_hint = document.getElementById("cancel-spawn-hint");
+        cancel_spawn_hint.classList.remove("show");
 
         node.dataset.id = id;
         this.storeNodePosition(node)
@@ -48,8 +48,8 @@ export const nodeRenderer = {
     },
 
     removePreview() {
-        const cancel_hint = document.getElementById("cancel-spawn-hint");
-        cancel_hint.classList.remove("show");
+        const cancel_spawn_hint = document.getElementById("cancel-spawn-hint");
+        cancel_spawn_hint.classList.remove("show");
 
         this.previewDom.remove();
         this.previewDom = null;
@@ -88,21 +88,21 @@ export const nodeRenderer = {
 
         this.selectedDom = null;
 
-        const instruction = document.getElementById("select-node");
-        instruction.classList.remove("show");
+        const send_hello_hint = document.getElementById("send-hello-hint");
+        send_hello_hint.classList.remove("show");
 
         const info = document.getElementById("info-display");
         info.innerHTML = '<span class="placeholder-text">No node selected</span>';
     },
 
     startHello() {
-        const instruction = document.getElementById("select-node");
-        instruction.classList.add("show");
+        const send_hello_hint = document.getElementById("send-hello-hint");
+        send_hello_hint.classList.add("show");
     },
 
     endHello() {
-        const instruction = document.getElementById("select-node");
-        instruction.classList.remove("show");
+        const send_hello_hint = document.getElementById("send-hello-hint");
+        send_hello_hint.classList.remove("show");
     },
 
     resizeCanvas() {

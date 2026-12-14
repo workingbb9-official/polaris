@@ -66,9 +66,6 @@ function handleTickClick() {
 
         uiState.increaseUptime(10);
         nodeRenderer.displayUptime(uiState.uptime);
-        scriptRunner.runScripts(
-            (id) => JSON.parse(sim.node_info(id)),
-        );
     }, 1000);
 
     nodeRenderer.startTicking();
@@ -243,7 +240,7 @@ function dispatchEvents(events) {
     for (const event of events) {
         const targetNodeId = getTargetNodeIdFromEvent(event);
         if (targetNodeId !== null) {
-            console.log("Dispatching event to node", targetNodeId, ":", event);
+            scriptRunner.handleNodeEvent(targetNodeId, event.type, event);
         }
     }
 }

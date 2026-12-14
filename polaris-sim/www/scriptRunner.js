@@ -1,33 +1,25 @@
 export const scriptRunner = {
-    scripts: new Map(),
-    nodeStates: new Map(),
+    eventHandlers: new Map(),
 
     setNodeScript(nodeId, userCode) {
-        this.scripts.set(nodeId, userCode);
-        this.nodeStates.set(nodeId, {});
-    },
-
-    getNodeScript(nodeId) {
-        return this.scripts.get(nodeId) || null;
-    },
-
-    runNodeScript(nodeId, nodeInfo) {
-        const userCode = this.scripts.get(nodeId);
-        if (!userCode) {
-            console.log(`No script found for node ${nodeId}`);
-            return false;
-        }
-
-        const state = this.nodeStates.get(nodeId);
+        const listenersByEvent = new Map();
+        this.eventHandlers.set(nodeId, listenersByEvent);
 
         const nodeAPI = {
-            info: Object.freeze({
-                id: nodeInfo.id,
-                uptime: nodeInfo.uptime,
-                peers: [...nodeInfo.peers]
-            }),
+            on(eventName, handler) {
+                if (typeof eventName !== "string" || typeof handler !== "function") {
+                    console.warn(
+                        `Invalid arguments for on(): eventName must be a string and handler must be a function.`
+                    );
+                    return;
+                }
 
-            state: state,
+                if (!listenersByEvent.has(eventName)) {
+                    listenersByEvent.set(eventName, new Set());
+                }
+
+                listenersByEvent.get(eventName).add(handler);
+            },
         };
 
         try {
@@ -35,15 +27,26 @@ export const scriptRunner = {
             runner(nodeAPI);
             return true;
         } catch (error) {
-            console.error(`User code crashed for node ${nodeId}:`, error.message);
+            console.error(`User code failed for node ${nodeId}:`, error.message);
             return false;
         }
     },
 
-    runScripts(getNodeInfo) {
-        for (const nodeId of this.scripts.keys()) {
-            const nodeInfo = getNodeInfo(nodeId);
-            this.runNodeScript(nodeId, nodeInfo);
+    handleNodeEvent(nodeId, eventName, eventData) {
+        const handlers = this.eventHandlers.get(nodeId)?.get(eventName);
+        if (!handlers) {
+            return;
+        }
+
+        for (const handler of handlers) {
+            try {
+                handler(eventData);
+            } catch (error) {
+                console.error(
+                    `Error in event handler for node ${nodeId}, event ${eventName}:`,
+                    error.message
+                );
+            }
         }
     },
 };

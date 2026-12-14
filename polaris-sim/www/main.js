@@ -61,7 +61,9 @@ function handleTickClick() {
             nodeRenderer.selectNode(nodeRenderer.selectedDom, data.id, data.uptime, data.peers);
         }
 
-        handleSimEvents(events)
+        handleSimEvents(events);
+        dispatchEvents(events);
+
         uiState.increaseUptime(10);
         nodeRenderer.displayUptime(uiState.uptime);
         scriptRunner.runScripts(
@@ -219,6 +221,29 @@ function handleSimEvents(events) {
                 break;
             default:
                 break;
+        }
+    }
+}
+
+function getTargetNodeIdFromEvent(event) {
+    switch (event.type) {
+        case "WelcomePacketSent":
+        case "HeartbeatPacketSent":
+            return event.sender;
+        case "PeerDiscovered":
+        case "PeerTimedOut":
+        case "DataReceived":
+            return event.node;
+        default:
+            return null;
+    }
+}
+
+function dispatchEvents(events) {
+    for (const event of events) {
+        const targetNodeId = getTargetNodeIdFromEvent(event);
+        if (targetNodeId !== null) {
+            console.log("Dispatching event to node", targetNodeId, ":", event);
         }
     }
 }
